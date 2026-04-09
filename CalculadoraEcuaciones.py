@@ -18,7 +18,7 @@ class CalculadoraApp:
         self.root.title("Calculadora de Ecuaciones por Laplace")
         self.root.geometry("1280x820")
         self.root.minsize(1080, 720)
-        self.root.configure(bg="#f4ede4")
+        self.root.configure(bg="#2b211d")
 
         self.equation_var = tk.StringVar()
         self.y0_var = tk.StringVar()
@@ -28,9 +28,7 @@ class CalculadoraApp:
         self.solution_var = tk.StringVar(
             value="La solucion final aparecera aqui despues de resolver."
         )
-        self.status_var = tk.StringVar(
-            value="Listo para resolver ecuaciones diferenciales de primer y segundo orden."
-        )
+        self.status_var = tk.StringVar(value="")
 
         self._configure_styles()
         self._build_layout()
@@ -50,58 +48,76 @@ class CalculadoraApp:
 
         style = ttk.Style()
         style.theme_use("clam")
-        style.configure("App.TFrame", background="#f4ede4")
-        style.configure("Card.TFrame", background="#fffaf3")
-        style.configure("ResultCard.TFrame", background="#f7efe5")
+        style.configure("App.TFrame", background="#2b211d")
+        style.configure("Card.TFrame", background="#3a2d28")
+        style.configure("ResultCard.TFrame", background="#47362f")
         style.configure(
             "Hero.TLabel",
-            background="#f4ede4",
-            foreground="#5b3924",
+            background="#2b211d",
+            foreground="#f1dfcb",
             font=(heading_family, 22, "bold"),
         )
         style.configure(
             "SubHero.TLabel",
-            background="#f4ede4",
-            foreground="#7a5a43",
+            background="#2b211d",
+            foreground="#d9bfa7",
             font=(body_family, 10),
         )
         style.configure(
             "Section.TLabel",
-            background="#fffaf3",
-            foreground="#5b3924",
+            background="#3a2d28",
+            foreground="#f1dfcb",
             font=(heading_family, 13, "bold"),
         )
         style.configure(
             "Body.TLabel",
-            background="#fffaf3",
-            foreground="#3f3329",
+            background="#3a2d28",
+            foreground="#e2cdc0",
             font=(body_family, 10),
         )
         style.configure(
             "CardTitle.TLabel",
-            background="#f7efe5",
-            foreground="#805f49",
+            background="#47362f",
+            foreground="#d9bfa7",
             font=(body_family, 9, "bold"),
         )
         style.configure(
             "Formula.TLabel",
-            background="#f7efe5",
-            foreground="#2c241f",
+            background="#47362f",
+            foreground="#f6ede3",
             font=(mono_family, 10),
         )
         style.configure(
             "HighlightFormula.TLabel",
-            background="#f7efe5",
-            foreground="#5b3924",
+            background="#47362f",
+            foreground="#f4c9a7",
             font=(mono_family, 11, "bold"),
         )
         style.configure(
             "OrderValue.TLabel",
-            background="#f7efe5",
-            foreground="#5b3924",
+            background="#47362f",
+            foreground="#f4c9a7",
             font=(heading_family, 20, "bold"),
         )
-        style.configure("TEntry", padding=6, font=(body_family, 10))
+        style.configure(
+            "TEntry",
+            padding=6,
+            font=(body_family, 10),
+            fieldbackground="#241b18",
+            background="#241b18",
+            foreground="#f6ede3",
+            insertcolor="#f6ede3",
+            bordercolor="#6a4a3a",
+            lightcolor="#6a4a3a",
+            darkcolor="#6a4a3a",
+        )
+        style.map(
+            "TEntry",
+            fieldbackground=[("focus", "#2c211d")],
+            bordercolor=[("focus", "#b86a44")],
+            lightcolor=[("focus", "#b86a44")],
+            darkcolor=[("focus", "#b86a44")],
+        )
         style.configure(
             "Accent.TButton",
             font=(body_family, 10, "bold"),
@@ -129,7 +145,7 @@ class CalculadoraApp:
         )
         style.configure(
             "TNotebook",
-            background="#fffaf3",
+            background="#3a2d28",
             borderwidth=0,
             tabmargins=(0, 8, 0, 0),
         )
@@ -137,12 +153,13 @@ class CalculadoraApp:
             "TNotebook.Tab",
             font=(body_family, 10, "bold"),
             padding=(18, 10),
-            background="#efe3d3",
-            foreground="#5b3924",
+            background="#47362f",
+            foreground="#e8d6c7",
         )
         style.map(
             "TNotebook.Tab",
-            background=[("selected", "#fffaf3"), ("active", "#eadfce")],
+            background=[("selected", "#3a2d28"), ("active", "#5a4339")],
+            foreground=[("selected", "#f4c9a7"), ("active", "#f1dfcb")],
         )
         self.heading_font_family = heading_family
         self.body_font_family = body_family
@@ -170,16 +187,6 @@ class CalculadoraApp:
             text="Resolucion de EDOs con Transformada de Laplace",
             style="Hero.TLabel",
         ).pack(anchor="w")
-        ttk.Label(
-            header_frame,
-            text=(
-                "Aplicacion basada en el proyecto integrador: captura una ecuacion, "
-                "aplica Laplace, despeja Y(s), obtiene y(t) y genera la grafica."
-            ),
-            style="SubHero.TLabel",
-            wraplength=980,
-            justify="left",
-        ).pack(anchor="w", pady=(6, 0))
 
         sidebar = ttk.Frame(main_frame, padding=18, style="Card.TFrame")
         sidebar.grid(row=1, column=0, sticky="nsew", padx=(0, 18))
@@ -301,13 +308,13 @@ class CalculadoraApp:
         self.steps_text = tk.Text(
             steps_frame,
             wrap="word",
-            bg="#fffaf3",
-            fg="#2c241f",
+            bg="#241b18",
+            fg="#f6ede3",
             relief="flat",
             font=(self.mono_font_family, 10),
             padx=16,
             pady=16,
-            insertbackground="#2c241f",
+            insertbackground="#f6ede3",
             spacing1=3,
             spacing3=3,
         )
@@ -322,32 +329,32 @@ class CalculadoraApp:
         self.steps_text.tag_configure(
             "heading",
             font=(self.heading_font_family, 14, "bold"),
-            foreground="#5b3924",
+            foreground="#f4c9a7",
             spacing1=2,
             spacing3=12,
         )
         self.steps_text.tag_configure(
             "step",
             font=(self.body_font_family, 11, "bold"),
-            foreground="#7a5a43",
+            foreground="#d6b59c",
             spacing1=12,
             spacing3=6,
         )
         self.steps_text.tag_configure(
             "label",
             font=(self.body_font_family, 10, "bold"),
-            foreground="#5b3924",
+            foreground="#f1dfcb",
         )
         self.steps_text.tag_configure(
             "body",
             font=(self.body_font_family, 10),
-            foreground="#3f3329",
+            foreground="#e2cdc0",
             spacing3=4,
         )
         self.steps_text.tag_configure(
             "formula",
             font=(self.mono_font_family, 10),
-            foreground="#2c241f",
+            foreground="#f6ede3",
             lmargin1=18,
             lmargin2=18,
             spacing3=8,
@@ -355,7 +362,7 @@ class CalculadoraApp:
 
         plot_frame.columnconfigure(0, weight=1)
         plot_frame.rowconfigure(0, weight=1)
-        self.figure = Figure(figsize=(7.2, 4.6), dpi=100, facecolor="#fffaf3")
+        self.figure = Figure(figsize=(7.2, 4.6), dpi=100, facecolor="#3a2d28")
         self.axis = self.figure.add_subplot(111)
         self.canvas = FigureCanvasTkAgg(self.figure, master=plot_frame)
         self.canvas.get_tk_widget().grid(row=0, column=0, sticky="nsew")
@@ -429,13 +436,14 @@ class CalculadoraApp:
 
         self.axis.clear()
         self.axis.plot(time_values, solution_values, color="#b86a44", linewidth=2.4)
-        self.axis.set_title("Comportamiento de y(t)", fontsize=13, color="#5b3924")
-        self.axis.set_xlabel("t", fontsize=11)
-        self.axis.set_ylabel("y(t)", fontsize=11)
+        self.axis.set_title("Comportamiento de y(t)", fontsize=13, color="#f1dfcb")
+        self.axis.set_xlabel("t", fontsize=11, color="#e8d6c7")
+        self.axis.set_ylabel("y(t)", fontsize=11, color="#e8d6c7")
         self.axis.grid(True, linestyle="--", alpha=0.35)
-        self.axis.set_facecolor("#fffdf8")
+        self.axis.set_facecolor("#241b18")
+        self.axis.tick_params(colors="#e8d6c7")
         for spine in self.axis.spines.values():
-            spine.set_color("#cbb9a2")
+            spine.set_color("#6a4a3a")
         self.figure.tight_layout()
         self.canvas.draw_idle()
 
@@ -521,7 +529,7 @@ class CalculadoraApp:
 
     def _draw_placeholder_plot(self, message: str) -> None:
         self.axis.clear()
-        self.axis.set_facecolor("#fffdf8")
+        self.axis.set_facecolor("#241b18")
         self.axis.text(
             0.5,
             0.5,
@@ -530,7 +538,7 @@ class CalculadoraApp:
             va="center",
             wrap=True,
             fontsize=11,
-            color="#6b5849",
+            color="#d9bfa7",
             transform=self.axis.transAxes,
         )
         self.axis.set_xticks([])
